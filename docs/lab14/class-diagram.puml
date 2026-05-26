@@ -1,0 +1,59 @@
+@startuml
+package ua.khpi.oop.lab14.model {
+    class Customer {
+        - id: String
+        - name: String
+        + Customer(id, name)
+        + getName(): String
+    }
+    class Room {
+        - roomNumber: String
+        - isAvailable: boolean
+        + Room(roomNumber)
+        + isAvailable(): boolean
+        + setAvailable(boolean)
+    }
+    class Reservation {
+        - id: String
+        - customer: Customer
+        - room: Room
+        - status: ReservationStatus
+        + Reservation(id, customer, room)
+        + setStatus(ReservationStatus)
+        + getStatus(): ReservationStatus
+    }
+    enum ReservationStatus {
+        PENDING
+        CONFIRMED
+        REJECTED
+    }
+    Reservation "1" *-- "1" Customer
+    Reservation "1" *-- "1" Room
+    Reservation -> ReservationStatus
+}
+
+package ua.khpi.oop.lab14.service {
+    class BookingService {
+        + verifyReservation(Reservation): boolean
+        + buildOccupancyReport(List<Reservation>): String
+    }
+}
+
+package ua.khpi.oop.lab14.threads {
+    class VerificationThread extends Thread {
+        - reservations: List<Reservation>
+        - service: BookingService
+        + VerificationThread(reservations, service)
+        + run(): void
+    }
+    class ReportTask implements Runnable {
+        - reservations: List<Reservation>
+        - service: BookingService
+        + ReportTask(reservations, service)
+        + run(): void
+    }
+}
+
+VerificationThread --> BookingService
+ReportTask --> BookingService
+@enduml

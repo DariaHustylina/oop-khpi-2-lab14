@@ -1,0 +1,24 @@
+@startuml
+participant "Main\n(головний потік)" as Main
+participant "VerificationThread\n(Thread)" as VT
+participant "ReportThread\n(ReportTask)" as RT
+
+Main -> VT: start()
+Main -> RT: start()
+
+note over VT, RT: Потоки виконуються незалежно.\nПорядок повідомлень не гарантується.
+
+VT -> VT: sleep(300), перевірка заявки
+RT -> RT: sleep(500), аналіз завантаженості
+
+VT -> VT: sleep(300), перевірка заявки
+RT -> RT: формування звіту
+
+Main -> VT: join()
+VT --> Main: завершено
+
+Main -> RT: join()
+RT --> Main: завершено
+
+Main -> Main: виводить фінальний звіт
+@enduml
